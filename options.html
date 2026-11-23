@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>GitHub PR Test Toggle settings</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #ffffff;
+      --fg: #1f2328;
+      --muted: #59636e;
+      --border: #d1d9e0;
+      --accent: #0969da;
+      --accent-fg: #ffffff;
+      --danger: #d1242f;
+      --ok: #1a7f37;
+      --field-bg: #f6f8fa;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0d1117;
+        --fg: #e6edf3;
+        --muted: #8b949e;
+        --border: #30363d;
+        --accent: #1f6feb;
+        --accent-fg: #ffffff;
+        --danger: #f85149;
+        --ok: #3fb950;
+        --field-bg: #161b22;
+      }
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px 24px 32px;
+      min-width: 520px;
+      max-width: 720px;
+      background: var(--bg);
+      color: var(--fg);
+      font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif;
+    }
+    h1 { font-size: 20px; margin: 0 0 4px; }
+    .lead { color: var(--muted); margin: 0 0 20px; }
+    fieldset {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px 16px 16px;
+      margin: 0 0 16px;
+    }
+    legend { font-weight: 600; padding: 0 6px; }
+    label { display: block; }
+    .help { color: var(--muted); font-size: 12px; margin: 4px 0 8px; }
+    code { font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace; font-size: 12px; }
+    textarea, input[type="text"] {
+      width: 100%;
+      background: var(--field-bg);
+      color: var(--fg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+      font-size: 13px;
+    }
+    textarea { min-height: 150px; resize: vertical; white-space: pre; }
+    .radios label { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+    .check { display: flex; align-items: center; gap: 8px; }
+    .row { display: flex; align-items: center; gap: 10px; margin-top: 8px; }
+    button {
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: var(--field-bg);
+      color: var(--fg);
+      padding: 6px 14px;
+      font: inherit;
+      cursor: pointer;
+    }
+    button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+    #status { color: var(--muted); }
+    #status.ok { color: var(--ok); }
+    #status.error { color: var(--danger); }
+    #errors { color: var(--danger); margin: 8px 0 0; padding-left: 18px; }
+    #errors:empty { display: none; }
+    #try-result { margin-top: 6px; min-height: 1.5em; }
+    #try-result.hit { color: var(--ok); }
+    #try-result.miss { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <h1>GitHub PR Test Toggle</h1>
+  <p class="lead">Changes apply to open PR pages as soon as you save.</p>
+
+  <fieldset>
+    <legend>Test file patterns</legend>
+    <label for="patterns">One pattern per line. Matched against the file's full path in the PR.</label>
+    <p class="help">
+      Globs are case-insensitive: <code>*</code> matches within one folder name,
+      <code>**</code> crosses folders, <code>?</code> is one character,
+      <code>{a,b}</code> lists alternatives. A pattern without a <code>/</code>
+      matches the file name in any folder, like <code>.gitignore</code>;
+      with a <code>/</code> it matches the whole path, so use
+      <code>**/tests/**</code> for a folder anywhere.
+      Wrap a line in slashes to use a regular expression as written, e.g.
+      <code>/\.spec\.tsx?$/i</code>. Lines starting with <code>#</code> are ignored.
+    </p>
+    <textarea id="patterns" spellcheck="false"></textarea>
+    <ul id="errors"></ul>
+
+    <div class="row">
+      <label for="try" style="white-space:nowrap">Try a path:</label>
+      <input id="try" type="text" placeholder="src/app/store/audio/audio.state.spec.ts" spellcheck="false">
+    </div>
+    <div id="try-result"></div>
+  </fieldset>
+
+  <fieldset>
+    <legend>Toggle selected on page load</legend>
+    <div class="radios">
+      <label><input type="radio" name="defaultMode" value="hide"> Hide tests</label>
+      <label><input type="radio" name="defaultMode" value="default"> Default (show everything)</label>
+      <label><input type="radio" name="defaultMode" value="only"> Only tests</label>
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>File tree</legend>
+    <label class="check"><input type="checkbox" id="hideHiddenDefault"> Start with "Hide hidden" checked</label>
+    <p class="help">When checked, hidden files are removed from the tree instead of dimmed.</p>
+  </fieldset>
+
+  <div class="row">
+    <button id="save" class="primary" type="button">Save</button>
+    <button id="restore" type="button">Restore defaults</button>
+    <span id="status"></span>
+  </div>
+
+  <script src="matcher.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

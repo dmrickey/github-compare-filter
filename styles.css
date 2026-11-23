@@ -1,0 +1,68 @@
+/* ---- Diff list ---- */
+.ghtt-diff-hidden {
+  display: none !important;
+}
+
+/* ---- File tree ----
+   Style the item's own row, not the nested [role="group"], so a dimmed
+   folder does not compound opacity onto its children. */
+.ghtt-tree-dimmed > :not([role="group"]) {
+  opacity: 0.2;
+  font-style: italic;
+}
+
+/* Files that are hidden cannot be clicked. Folders stay clickable so they
+   can still be collapsed/expanded. */
+.ghtt-tree-dimmed.ghtt-tree-file > :not([role="group"]) {
+  pointer-events: none;
+}
+
+.ghtt-tree-removed {
+  display: none !important;
+}
+
+/* ---- Controls ---- */
+.ghtt-seg {
+  display: inline-flex;
+  align-items: stretch;
+  border: 1px solid var(--borderColor-default, #30363d);
+  border-radius: 6px;
+  overflow: hidden;
+  margin-right: 8px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ghtt-seg button {
+  background: var(--bgColor-default, #0d1117);
+  color: var(--fgColor-muted, #8b949e);
+  border: 0;
+  padding: 0 8px;
+  line-height: 26px;
+  cursor: pointer;
+  font: inherit;
+}
+
+.ghtt-seg button + button {
+  border-left: 1px solid var(--borderColor-default, #30363d);
+}
+
+.ghtt-seg button:hover {
+  color: var(--fgColor-default, #e6edf3);
+}
+
+.ghtt-seg button[aria-pressed="true"] {
+  background: var(--bgColor-accent-emphasis, #1f6feb);
+  color: #fff;
+}
+
+.ghtt-hide-hidden {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 8px;
+  font-size: 12px;
+  color: var(--fgColor-muted, #8b949e);
+  cursor: pointer;
+  user-select: none;
+}
