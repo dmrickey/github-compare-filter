@@ -10,6 +10,8 @@ var GHTT = (() => {
       '*.{spec,test,mock}.{ts,tsx,js,jsx}',
       '**/__tests__/**',
       '**/e2e/**',
+      '*.Tests.Unit/**.*',
+      '*Tests.cs',
     ]),
     defaultMode: 'hide', // 'hide' | 'default' | 'only'
     hideHiddenDefault: true,
