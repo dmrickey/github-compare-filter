@@ -40,7 +40,8 @@ collapsed itself; folders you collapsed are left alone.
 
 **Hide hidden** checkbox (top of the file tree, on by default): removes
 dimmed files from the tree entirely. Folders left with no visible children are
-removed too. Uncheck it to see the dimmed entries instead.
+removed too. Uncheck it to see the dimmed entries instead. The count next to
+it, such as "(13 files)", is how many files the current mode hides.
 
 The toggle and checkbox go back to their configured defaults on every page
 load and when you move to a different PR. The per-page choice itself is not

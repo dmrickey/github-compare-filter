@@ -234,11 +234,24 @@
         state.hideHidden = cb.checked;
         apply();
       });
-      label.append(cb, document.createTextNode('Hide hidden'));
+      const count = document.createElement('span');
+      count.className = 'ghtt-count';
+      label.append(cb, document.createTextNode('Hide hidden'), count);
       filter.parentElement.insertBefore(label, filter);
     }
     const cb = document.querySelector('#ghtt-hide-hidden input');
     if (cb) cb.checked = state.hideHidden;
+  }
+
+  // "(n files)" next to the checkbox: how many files the current mode
+  // hides, counted over every file path seen so far so that files inside
+  // collapsed folders are included.
+  function renderCount() {
+    const el = document.querySelector('#ghtt-hide-hidden .ghtt-count');
+    if (!el) return;
+    let n = 0;
+    for (const f of knownFiles) if (isHiddenPath(f)) n++;
+    el.textContent = '(' + n + (n === 1 ? ' file)' : ' files)');
   }
 
   function removeControls() {
@@ -284,6 +297,7 @@
     ensureControls();
     applyDiffs();
     applyTree();
+    renderCount();
   }
 
   let scheduled = false;

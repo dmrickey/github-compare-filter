@@ -66,3 +66,12 @@
   cursor: pointer;
   user-select: none;
 }
+
+.ghtt-hide-hidden .ghtt-count {
+  font-style: italic;
+  opacity: 0.6;
+}
+
+.ghtt-hide-hidden .ghtt-count:empty {
+  display: none;
+}
