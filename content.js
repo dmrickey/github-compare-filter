@@ -64,13 +64,51 @@
   };
 
   // ---- Diff list ----
+  // "diff-<hash>" element id -> file path, learned from the file tree's
+  // links. Used when a diff header gives us nothing else to go on.
+  const diffPathsById = new Map();
+
+  function learnTreeLinks() {
+    document
+      .querySelectorAll('[role="treeitem"] a[href^="#diff-"]')
+      .forEach((a) => {
+        const li = a.closest('[role="treeitem"]');
+        if (li && li.id) {
+          diffPathsById.set(a.getAttribute('href').slice(1), clean(li.id));
+        }
+      });
+  }
+
+  // Work out which file a diff entry shows. GitHub only adds the
+  // data-file-path button for modified files; added files have none, so
+  // fall back to the header's file-name heading, then to the tree link.
+  function diffEntryPath(entry) {
+    const attr = entry.querySelector('[data-file-path]');
+    if (attr) {
+      const p = clean(attr.getAttribute('data-file-path'));
+      if (p) return p;
+    }
+    const h3 = entry.querySelector('[class*="diff-file-header"] h3');
+    if (h3) {
+      const p = clean(h3.textContent);
+      if (p) return p;
+    }
+    const target = entry.matches('[id^="diff-"]')
+      ? entry
+      : entry.querySelector('[id^="diff-"]');
+    return (target && diffPathsById.get(target.id)) || '';
+  }
+
   function applyDiffs() {
-    document.querySelectorAll('[data-file-path]').forEach((el) => {
-      const path = clean(el.getAttribute('data-file-path'));
-      if (path) knownFiles.add(path);
-      const entry =
-        el.closest('[class*="diffEntry"]') || el.closest('[id^="diff-"]');
-      if (!entry) return;
+    learnTreeLinks();
+    let entries = document.querySelectorAll('[class*="diffEntry"]');
+    if (!entries.length) {
+      entries = document.querySelectorAll('[id^="diff-"][class*="diff__"]');
+    }
+    entries.forEach((entry) => {
+      const path = diffEntryPath(entry);
+      if (!path) return; // not rendered yet
+      knownFiles.add(path);
       entry.classList.toggle('ghtt-diff-hidden', isHiddenPath(path));
     });
   }
@@ -290,6 +328,7 @@
       state.pr = pr;
       resetState();
       knownFiles.clear();
+      diffPathsById.clear();
       autoCollapsed.clear();
       pendingCollapse.clear();
       removeControls();
@@ -311,10 +350,23 @@
   }
 
   // GitHub renders diffs lazily and navigates client-side, so re-apply on
-  // any DOM change (coalesced to one pass per frame).
-  new MutationObserver(schedule).observe(document.documentElement, {
+  // any DOM change (coalesced to one pass per frame). Class changes are
+  // frequent on the page, so only react to one that strips a class of ours,
+  // which happens if React rewrites an element's className.
+  const observer = new MutationObserver((records) => {
+    for (const r of records) {
+      if (r.type === 'childList') return schedule();
+      const before = r.oldValue || '';
+      const after = String(r.target.className || '');
+      if (before.includes('ghtt-') && !after.includes('ghtt-')) return schedule();
+    }
+  });
+  observer.observe(document.documentElement, {
     childList: true,
     subtree: true,
+    attributes: true,
+    attributeFilter: ['class'],
+    attributeOldValue: true,
   });
   window.addEventListener('popstate', schedule);
   document.addEventListener('turbo:load', schedule);

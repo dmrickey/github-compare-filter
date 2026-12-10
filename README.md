@@ -104,7 +104,9 @@ The built-in defaults reproduce the original hardcoded rules:
   path (so a collapsed `__tests__` folder is still dimmed).
 - Hidden files are blocked from mouse clicks but can still be reached with
   the keyboard.
-- The script relies on GitHub's current markup: `data-file-path` on each
-  diff, `<li role="treeitem" id="<path>">` in the tree, and a toolbar
-  element whose class contains `file-controls`. If GitHub changes those, the
-  selectors in `content.js` will need updating.
+- The script relies on GitHub's current markup: diff entries whose class
+  contains `diffEntry`, with the file path taken from a `data-file-path`
+  attribute (modified files), the header's `<h3>` (all files), or the tree
+  link to the diff's id; `<li role="treeitem" id="<path>">` in the tree; and
+  a toolbar element whose class contains `file-controls`. If GitHub changes
+  those, the selectors in `content.js` will need updating.
